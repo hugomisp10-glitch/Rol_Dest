@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SjzpKN7/ieD7YECcNrNi7kYOimG6L/ZXv4uFLaLI8A4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Os Meus Dados</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--red:#ff4d4d;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+h2{font:800 1.4rem var(--cf);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 8px;color:var(--y)}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+.btn{font:600 1.05rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:center;display:inline-block}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+.btn.r{border-color:var(--red);color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row .btn{flex:1 1 40%}
+.tb{border-radius:14px;background:rgba(0,0,0,.35);padding:6px 14px}
+.tb div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.15)}.tb div:last-child{border:0}
+.tb b{color:var(--y)}
+.ok{padding:12px 14px;border-radius:14px;background:rgba(61,220,151,.14);border:2px solid #3ddc97;margin-bottom:10px}
+.ok b{color:#3ddc97}
+ul{margin:6px 0;padding-left:20px}li{margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>🔒 Os Meus Dados</h1>
+<div class="banner" style="--img:url(img/cidade.svg)" aria-hidden="true"></div>
+<p class="sub">Tudo o que a app guarda fica só neste telemóvel. Aqui podes ver, fazer cópia de segurança, restaurar ou apagar.</p>
+<h2>O que está guardado</h2>
+<div class="tb" id="tb"></div>
+<h2>Cópia de segurança</h2>
+<div class="row"><button class="btn y" id="ex">⬇️ Exportar</button><label class="btn">⬆️ Importar<input type="file" id="im" accept="application/json,.json" hidden></label></div>
+<p class="sub" style="margin-top:8px">A importação só aceita os campos da app e valida cada um (nomes de destinos reais, limites de tamanho, fotos em JPEG). Não substitui nada sem confirmares.</p>
+<button class="btn r" id="cl" style="width:100%;margin-top:6px">🗑️ Apagar todos os meus dados</button>
+<h2>Cofre: cópia cifrada</h2>
+<input id="pw" type="password" placeholder="Palavra-passe (8 ou mais caracteres)" autocomplete="new-password" maxlength="100">
+<div class="row"><button class="btn y" id="exc">🔐 Exportar cifrado</button></div>
+<p class="sub" style="margin-top:8px">A cópia cifrada usa AES-256-GCM com uma chave derivada da palavra-passe (PBKDF2, 250 000 iterações). Sem a palavra-passe ninguém a lê, nem eu. Se a perderes, não há recuperação. Para importar uma cópia cifrada, escreve primeiro a palavra-passe neste campo.</p>
+<h2>Bloqueio com PIN</h2>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN (4 a 12 dígitos)" maxlength="12" autocomplete="off">
+<div class="row"><button class="btn y" id="ps">Definir PIN 🔒</button><button class="btn" id="pr">Remover PIN</button></div>
+<p class="sub" id="pst" style="margin-top:8px"></p>
+<p class="sub">O PIN impede que outra pessoa abra a app num telemóvel que deixaste desbloqueado. Não cifra os dados guardados: para isso usa a cópia cifrada.</p>
+<h2>Privacidade e rede</h2>
+<div class="ok"><b>✔ Sem servidor, sem contas, sem cookies, sem estatísticas.</b><br>Os teus carimbos, notas, fotos e nomes nunca saem do telemóvel.</div>
+<p class="sub">A única coisa que a app pede à internet, a pedido do teu navegador, é:</p>
+<ul class="sub"><li>Tipos de letra (Google Fonts): o Google vê o teu endereço IP.</li><li>Bibliotecas do globo e contornos dos países (jsDelivr): só na página do globo.</li></ul>
+<p class="sub">Dependendo do navegador, a app pode guardar cópias das páginas para funcionar offline. Os dados ficam no armazenamento local do navegador, sem cifra: quem usar o teu telemóvel desbloqueado pode vê-los.</p>
+</main>
+<div id="toast" role="status"></div>
+<script src="destinos.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const BYN=Object.fromEntries(D.map(d=>[d.n,d]));
+const MOODS=["😍","🤩","😎","😅","🥵","🥶","😴"];
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600)};
+const KEYS=["passaporte","crew","desejos","visitados","diario","detetives","quizbest","viagem","sorteio-fisico"];
+const LBL={passaporte:"Carimbos no passaporte",crew:"Nomes do grupo",desejos:"Lista de desejos",visitados:"Destinos visitados",diario:"Entradas do diário",detetives:"Pontos de detetive",quizbest:"Melhor pontuação do quiz","sorteio-fisico":"Sugestões do sorteio dos amigos",viagem:"Viagem em preparação"};
+const S=(x,n)=>typeof x==="string"?x.slice(0,n):"";
+const names=a=>Array.isArray(a)?a.filter(n=>typeof n==="string"&&BYN[n]).slice(0,600):[];
+const SAN={passaporte:names,crew:v=>S(v,200),desejos:names,
+  visitados:a=>Array.isArray(a)?a.filter(v=>v&&BYN[v.n]).map(v=>({n:v.n,d:+v.d||Date.now()})).slice(0,600):[],
+  diario:o=>{const r={};if(o&&typeof o==="object")for(const n in o){const e=o[n];if(!BYN[n]||!e)continue;
+    r[n]={r:Math.max(0,Math.min(5,e.r|0)),m:MOODS.includes(e.m)?e.m:"",t:S(e.t,300),f:typeof e.f==="string"&&e.f.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(e.f)?e.f:"",d:+e.d||Date.now()}}return r},
+  detetives:o=>{const r={};if(o&&typeof o==="object")for(const n in o)if(typeof o[n]==="number")r[S(n,40)]=Math.max(0,Math.min(9999,o[n]|0));return r},
+  quizbest:v=>Math.max(0,Math.min(9999,+v|0)),
+  viagem:o=>o&&typeof o==="object"&&BYN[o.n]?{n:o.n,date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:"",secret:!!o.secret,rev:!!o.rev,peek:!!o.peek,winner:S(o.winner,80),start:+o.start||0,chk:{},extra:[]}:{},
+  "sorteio-fisico":a=>Array.isArray(a)?a.filter(e=>e&&typeof e.p==="string"&&typeof e.d==="string").map(e=>({p:S(e.p,60),d:S(e.d,80)})).slice(0,60):[]};
+KEYS.push("mural");LBL.mural="Postais no mural";
+SAN.mural=a=>Array.isArray(a)?a.filter(p=>p&&BYN[p.n]&&typeof p.a==="string"&&p.a.trim()).map(p=>({a:S(p.a,30),n:p.n,r:Math.max(0,Math.min(5,p.r|0)),m:MOODS.includes(p.m)?p.m:"",t:S(p.t,140),d:+p.d||Date.now()})).slice(0,80):[];
+KEYS.push("contas","bingo","tarefas","tarefas-cont");LBL.contas="Despesas do grupo";LBL.bingo="Cartão de bingo";LBL.tarefas="Tarefas personalizadas";LBL["tarefas-cont"]="Contagem de tarefas";
+SAN.contas=o=>({d:Array.isArray(o&&o.d)?o.d.filter(e=>e&&Number.isInteger(e.c)&&e.c>0&&e.c<=1e8).slice(0,300).map(e=>({t:S(e.t,40),c:e.c,p:S(e.p,30),s:Array.isArray(e.s)?e.s.slice(0,30).map(x=>S(x,30)).filter(Boolean):[]})):[]});
+SAN.bingo=o=>o&&Array.isArray(o.cells)&&o.cells.length===25?{t:S(o.t,3),cells:o.cells.map(x=>S(x,60)),m:Array.from({length:25},(_,i)=>!!(o.m&&o.m[i]))}:{};
+SAN.tarefas=a=>Array.isArray(a)?a.slice(0,20).map(x=>S(x,60)).filter(Boolean):[];
+SAN["tarefas-cont"]=o=>{const r={};if(o&&typeof o==="object")for(const n in o)if(typeof o[n]==="number")r[S(n,30)]=Math.max(0,Math.min(9999,o[n]|0));return r};
+const get=k=>{try{const r=localStorage.getItem(k);if(r==null)return undefined;return k==="crew"?r:k==="quizbest"?+r:JSON.parse(r)}catch(e){return undefined}};
+const put=(k,v)=>localStorage.setItem(k,k==="crew"?v:k==="quizbest"?String(v):JSON.stringify(v));
+const size=v=>Array.isArray(v)?v.length:v&&typeof v==="object"?Object.keys(v).length:typeof v==="string"?(v.split(",").filter(x=>x.trim()).length):+v||0;
+function render(){$("#tb").innerHTML=KEYS.map(k=>{const v=get(k);return `<div><span>${LBL[k]}</span><b>${v===undefined?"–":size(v)}</b></div>`}).join("")+`<div><span>Espaço usado (aprox.)</span><b>${(KEYS.reduce((a,k)=>a+(localStorage.getItem(k)||"").length,0)/1024).toFixed(1)} KB</b></div>`}
+$("#ex").onclick=async()=>{const o={app:"roleta-do-destino",versao:1,data:new Date().toISOString().slice(0,10)};KEYS.forEach(k=>{const v=get(k);if(v!==undefined)o[k]=v});
+  const b=new Blob([JSON.stringify(o)],{type:"application/json"}),f=new File([b],"roleta-backup-"+o.data+".json",{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("Cópia guardada ⬇️")};
+$("#im").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>5e6){toast("Ficheiro demasiado grande");return}
+  let o;try{o=JSON.parse(await f.text())}catch(x){toast("Ficheiro inválido");return}
+  if(o&&o.cifrado){const pw=$("#pw").value;if(!pw){toast("Escreve a palavra-passe no campo do cofre");return}try{o=await openF(o,pw)}catch(x){toast("Palavra-passe errada ou ficheiro alterado");return}}
+  if(!o||o.app!=="roleta-do-destino"){toast("Este ficheiro não é uma cópia desta app");return}
+  const ks=KEYS.filter(k=>k in o);if(!ks.length){toast("Não encontrei dados para importar");return}
+  if(!confirm("Importar "+ks.length+" grupos de dados? Os atuais desses grupos serão substituídos."))return;
+  try{ks.forEach(k=>put(k,SAN[k](o[k])));toast("Dados importados ✅")}catch(x){toast("Sem espaço para importar")}render()};
+$("#cl").onclick=()=>{if(confirm("Apagar TODOS os dados da app neste telemóvel? Não dá para desfazer.")){KEYS.concat(["viagem-destino","autor","pin-lock","pin-try"]).forEach(k=>localStorage.removeItem(k));render();toast("Dados apagados 🗑️")}};
+const TE=new TextEncoder(),TD=new TextDecoder();
+const B64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},UB=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const dk=async(pw,salt)=>{const m=await crypto.subtle.importKey("raw",TE.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])};
+async function sealF(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dk(pw,salt),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,TE.encode(JSON.stringify(o))));return{app:"roleta-do-destino",versao:2,cifrado:true,salt:B64(salt),iv:B64(iv),dados:B64(ct)}}
+async function openF(f,pw){if(typeof f.salt!=="string"||typeof f.iv!=="string"||typeof f.dados!=="string"||f.dados.length>8e6)throw 0;const k=await dk(pw,UB(f.salt));return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:UB(f.iv)},k,UB(f.dados))))}
+$("#exc").onclick=async()=>{const pw=$("#pw").value;if(pw.length<8){toast("Usa uma palavra-passe com 8 ou mais caracteres");return}if(!(window.crypto&&crypto.subtle)){toast("A cifra precisa de HTTPS");return}
+  const o={app:"roleta-do-destino",versao:1,data:new Date().toISOString().slice(0,10)};KEYS.forEach(k=>{const v=get(k);if(v!==undefined)o[k]=v});
+  const j=await sealF(o,pw),b=new Blob([JSON.stringify(j)],{type:"application/json"}),f=new File([b],"roleta-backup-cifrado-"+o.data+".json",{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("Cópia cifrada guardada 🔐")};
+const pst=()=>$("#pst").textContent=!RD_PIN.ok?"O PIN precisa de HTTPS (o site publicado).":RD_PIN.has()?"🔒 PIN ativo: a app pede-o sempre que a abres.":"PIN desligado.";
+$("#ps").onclick=async()=>{const p=$("#pin").value;if(!RD_PIN.ok){toast("O PIN precisa de HTTPS");return}if(!/^\d{4,12}$/.test(p)){toast("O PIN tem 4 a 12 dígitos");return}await RD_PIN.set(p);$("#pin").value="";pst();toast("PIN definido 🔒")};
+$("#pr").onclick=()=>{if(confirm("Remover o PIN?")){RD_PIN.clear();pst();toast("PIN removido")}};
+pst();render();
+</script>
+</body>
+</html>

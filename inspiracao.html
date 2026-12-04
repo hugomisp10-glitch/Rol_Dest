@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ITLns73Pb/cSM3YiqD4IDMXdhRpMdhIv6IFRSCdgFB4=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inspiração</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+h2{font:800 1.4rem var(--cf);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 8px;color:var(--y)}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+.btn{font:600 1.05rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+button.go{display:block;width:100%;font:800 2rem var(--cf);text-transform:uppercase;background:var(--y);color:var(--navy);border:0;border-radius:16px;padding:12px;box-shadow:0 6px 0 var(--ydk);cursor:pointer;margin:10px 0}
+button.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ydk)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{font:600 .9rem Barlow,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--mut);border-radius:99px;padding:4px 11px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--y);border-color:var(--y);color:var(--navy)}
+.q{padding:22px 16px;border-radius:22px;text-align:center;background:radial-gradient(ellipse at 50% 0,#2a4cab,#0a1640 75%);border:3px solid var(--y);box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .4s}
+@keyframes pop{0%{transform:scale(.92);opacity:.4}100%{transform:none;opacity:1}}
+.q .lb{font:800 .95rem var(--cf);letter-spacing:.16em;color:var(--y)}
+.q .ph{font:800 clamp(1.8rem,8vw,2.5rem)/1.08 var(--cf);margin:10px 0 14px}
+.q .fl{font-size:3.2rem;line-height:1}.q .nm{font:800 1.9rem/1 var(--cf);text-transform:uppercase;color:var(--y)}
+.q .ms{color:var(--mut);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row .btn{flex:1 1 30%;display:flex;align-items:center;justify-content:center}
+details{margin-bottom:8px;border-radius:14px;background:rgba(0,0,0,.35);padding:10px 14px}
+summary{cursor:pointer;font:800 1.25rem var(--cf);text-transform:uppercase}
+.it{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.15)}.it:last-child{border:0}
+.it b{font:800 1.1rem var(--cf);text-transform:uppercase}.it i{display:block;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>✨ Inspiração</h1>
+<div class="banner" style="--img:url(img/neve.svg)" aria-hidden="true"></div>
+<p class="sub">Frases para te dar vontade de ir, ligadas a sítios para onde vale mesmo a pena ir.</p>
+<div id="day"></div>
+<h2>🎲 Sorteia uma inspiração</h2>
+<div class="chips" id="tc" role="group" aria-label="Tipo"></div>
+<div class="chips" id="rc" role="group" aria-label="Região"></div>
+<button class="go" id="go">Inspira-me ✨</button>
+<div id="pick"></div>
+<h2>🧭 Todos os exóticos</h2>
+<div id="gal"></div>
+</main>
+<div id="toast" role="status"></div>
+<script src="destinos.js"></script>
+<script src="coords.js"></script>
+<script src="missoes.js"></script>
+<script src="jogo.js"></script>
+<script src="inspira.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)};
+const TY={P:"🏖️ Praia",C:"🏙️ Cidade",N:"🌿 Natureza",S:"⛷️ Neve",K:"🏛️ Cultura",E:"🌴 Exótico"},RG={E:"Europa",A:"Ásia",M:"Américas",F:"África",O:"Oceânia"};
+const TOP=D.filter(d=>INS[d.n]);
+let ft="*",fr="*",cur=null;
+function chips(el,items,set){items.forEach(([k,l],i)=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{set(k);[...el.children].forEach(x=>x.setAttribute("aria-pressed",x===b))};el.appendChild(b)})}
+chips($("#tc"),[["*","Todos"],...Object.entries(TY)],k=>ft=k);chips($("#rc"),[["*","Mundo 🌍"],...Object.entries(RG)],k=>fr=k);
+function card(d,label){cur=d;const ph=inspira(d);
+  return `<div class="q"><div class="lb">${label}</div><div class="ph">“${esc(ph)}”</div><div class="fl">${d.f}</div><div class="nm">${esc(d.n)}</div><div class="ms">${esc(d.c)} · 🎯 ${esc(MI[d.n]||"")}</div></div>
+  <div class="row"><a class="btn y" href="mapa.html#d=${encodeURIComponent(d.n)}">🌍 Voar</a><button class="btn" data-w="${esc(d.n)}">❤️ Guardar</button><button class="btn" data-s="${esc(d.n)}">🖼️ Cartão</button></div>`}
+const day=D[hs(new Date().toISOString().slice(0,10)+"i")%D.length];
+$("#day").innerHTML=card(TOP[hs(new Date().toISOString().slice(0,10))%TOP.length],"FRASE DO DIA");
+$("#go").onclick=()=>{let P=TOP.filter(d=>(ft==="*"||d.t===ft)&&(fr==="*"||d.r===fr));if(!P.length){P=D.filter(d=>(ft==="*"||d.t===ft)&&(fr==="*"||d.r===fr));if(!P.length){toast("Sem destinos nessa combinação");return}}
+  $("#pick").innerHTML=card(P[Math.random()*P.length|0],"INSPIRAÇÃO")};
+document.body.onclick=async e=>{const w=e.target.dataset.w,s=e.target.dataset.s;
+  if(w){const d=BYN[w];if(d){toggleWish(w);toast((WISH.includes(w)?"❤️ Guardado: ":"💔 Retirado: ")+w)}}
+  if(s&&BYN[s])share(BYN[s])};
+async function share(d){const ph=inspira(d),c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d"),F='"Barlow Condensed","Arial Narrow",sans-serif';
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,{P:"#1e63c8",C:"#4a2a8a",N:"#1f7a4d",S:"#3a6ea8",K:"#8a5a2b",E:"#b5483a"}[d.t]);g.addColorStop(1,"#07123a");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.fillStyle="rgba(255,255,255,.07)";for(let i=0;i<40;i++){x.beginPath();x.arc((i*263)%1080,(i*389)%1350,3+(i%4),0,7);x.fill()}
+  x.textAlign="center";x.fillStyle="#ffc400";x.font=`800 40px ${F}`;x.fillText("✨ INSPIRAÇÃO PARA VIAJAR",540,130);
+  x.font="230px sans-serif";x.fillText(d.f,540,420);
+  x.fillStyle="#f4efe0";x.font=`800 92px ${F}`;const ws=("“"+ph+"”").split(" ");let l="",y=620;
+  for(const p of ws){const t=l?l+" "+p:p;if(x.measureText(t).width>900&&l){x.fillText(l,540,y);y+=108;l=p}else l=t}x.fillText(l,540,y);
+  x.fillStyle="#ffc400";x.font=`800 120px ${F}`;x.fillText(d.n.toUpperCase(),540,Math.min(y+190,1130));
+  x.fillStyle="#b9c6ee";x.font=`600 40px ${F}`;x.fillText(d.c+" · Roleta do Destino",540,1270);
+  c.toBlob(async b=>{const f=new File([b],"inspiracao-"+d.n.toLowerCase().replace(/\s+/g,"-")+".png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(er){if(er&&er.name==="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();toast("Cartão guardado 🖼️")},"image/png")}
+const gr={};TOP.forEach(d=>(gr[d.r]=gr[d.r]||[]).push(d));
+$("#gal").innerHTML=Object.keys(RG).filter(r=>gr[r]).map(r=>`<details><summary>${RG[r]} · ${gr[r].length}</summary>${gr[r].map(d=>`<div class="it"><b>${d.f} ${esc(d.n)}</b> <small>${esc(d.c)}</small><i>“${esc(INS[d.n])}”</i></div>`).join("")}</details>`).join("");
+</script>
+</body>
+</html>

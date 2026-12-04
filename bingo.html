@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XZQ0y6yk6QUotkj/MxSAK+T3qa7sPcHXxAFQnkHTJQY=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo de Viagem</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+select{width:100%;font:400 1.1rem Barlow,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--mut);background:rgba(0,0,0,.35);color:var(--ink);color-scheme:dark}
+select option{background:#0c1a45}
+.btn{font:600 1.05rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:center}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+.row{display:flex;gap:8px;margin:12px 0}.row>*{flex:1}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;font:800 1.3rem var(--cf);letter-spacing:.06em}
+.hud b{color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.c{min-width:0;overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:3px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:var(--ink);font:600 clamp(.58rem,2.6vw,.78rem)/1.1 Barlow,sans-serif;text-align:center;cursor:pointer;word-break:break-word;hyphens:auto}
+.c.on{background:var(--y);border-color:var(--y);color:var(--navy);font-weight:800}
+.c.ln{box-shadow:0 0 0 3px #3ddc97 inset}
+.c.fr{font-size:1.5rem}
+#msg{margin-top:12px;text-align:center;font:800 2rem var(--cf);color:var(--y);min-height:2.4rem}
+.cf{position:fixed;top:-2rem;font-size:1.7rem;pointer-events:none;z-index:70;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>🎯 Bingo de Viagem</h1>
+<div class="banner" style="--img:url(img/praia.svg)" aria-hidden="true"></div>
+<p class="sub">Toca nas casas à medida que as coisas acontecem durante a viagem. Linha completa é bingo! O grupo inteiro pode jogar, cada um no seu telemóvel, ou todos no mesmo.</p>
+<select id="ty" aria-label="Tipo de viagem"><option value="*">Viagem de tudo um pouco</option><option value="P">🏖️ Praia</option><option value="C">🏙️ Cidade</option><option value="N">🌿 Natureza</option><option value="S">⛷️ Neve</option><option value="K">🏛️ Cultura</option><option value="E">🌴 Exótico</option></select>
+<div class="row"><button class="btn y" id="nw">Novo cartão 🎲</button><button class="btn" id="sh">Partilhar 📲</button></div>
+<div class="hud"><span>LINHAS <b id="ln">0</b>/12</span><span>CASAS <b id="ct">1</b>/25</span></div>
+<div class="grid" id="g" role="grid" aria-label="Cartão de bingo"></div>
+<div id="msg" aria-live="polite"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S=(x,n)=>typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n):"";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)};
+const GEN=["Perder-se pelo menos uma vez","Foto de grupo com um desconhecido","Provar um prato sem saber o que é","Alguém esquece o carregador","Atraso de 15 minutos do grupo","Pedir indicações por mímica","Adormecer no transporte","Comprar uma lembrança inútil","Selfie ao pôr do sol","Alguém diz “só mais uma foto”","Fila inesperada","Chuva ou calor a mais","Aprender uma palavra local","Fazer um novo amigo","Gastar mais do que o previsto","Alguém adormece numa foto","Mensagem para casa a gabar-se","Pagar preço de turista","Descobrir um café fantástico","Esquecer algo no alojamento","Um prato que ninguém esperava gostar","Tirar 50 fotos da mesma vista","Dançar numa festa local","Repetir o mesmo restaurante","Ouvir português no estrangeiro","Aplausos ao pôr do sol","“Isto não estava no mapa”","Alguém perde algo e acha","Fotografar a comida antes de comer","Ficar sem bateria no pior momento"];
+const TY={P:["Esquecer o protetor solar","Areia em tudo","Primeiro mergulho do grupo","Alguém queima as costas","Gelado na praia","Castelo de areia a sério"],C:["Andar mais de 20 000 passos","Entrar num museu só pelo ar condicionado","Perder o último transporte","Café a preço de ouro","Subir a um miradouro","Fila para o monumento famoso"],N:["Sem rede durante horas","Bolha no pé","Ver um animal selvagem","Ficar sem água a meio do trilho","Foto na pose de herói","Acordar com o nascer do sol"],S:["Cair na neve (com estilo)","Chocolate quente de herói","Luvas esquecidas","Selfie de óculos de esqui","Bola de neve ao amigo","Alguém nunca tinha visto neve"],K:["Fingir que percebes de arte","Foto a imitar uma estátua","Guia turístico em três línguas","Museu fechado à segunda","Comprar um íman de frigorífico","Subir mais uma escadaria"],E:["Comida picante demais","Regatear até ao último cêntimo","Ser o único turista do sítio","Foto com um animal inesperado","Aprender um cumprimento local","Transporte improvisado"]};
+let B=null;
+try{const o=JSON.parse(localStorage.getItem("bingo")||"null");if(o&&Array.isArray(o.cells)&&o.cells.length===25)B={t:S(o.t,3)||"*",cells:o.cells.map(x=>S(x,60)),m:Array.from({length:25},(_,i)=>!!(o.m&&o.m[i]))}}catch(e){}
+const save=()=>{try{localStorage.setItem("bingo",JSON.stringify(B))}catch(e){}};
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+function fresh(t){const pool=[...GEN,...(t==="*"?Object.values(TY).flat():TY[t].concat(TY[t]))];const u=sh([...new Set(pool)]).slice(0,24),cells=[...u.slice(0,12),"LIVRE ⭐",...u.slice(12)];
+  B={t,cells,m:cells.map((_,i)=>i===12)};save()}
+const LINES=[...Array(5).keys()].flatMap(i=>[[0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i)]).concat([[0,6,12,18,24],[4,8,12,16,20]]);
+const done=()=>LINES.filter(l=>l.every(i=>B.m[i]));
+let prev=0;
+function render(first){const L=done(),inL=new Set(L.flat());
+  $("#g").innerHTML=B.cells.map((c,i)=>`<button class="c ${B.m[i]?"on":""} ${inL.has(i)?"ln":""} ${i===12?"fr":""}" data-i="${i}" role="gridcell" aria-pressed="${B.m[i]}">${esc(c)}</button>`).join("");
+  $("#ln").textContent=L.length;$("#ct").textContent=B.m.filter(Boolean).length;$("#ty").value=B.t;
+  const full=B.m.every(Boolean);$("#msg").textContent=full?"🏆 CARTÃO CHEIO!":L.length?"🎉 BINGO!":"";
+  if(!first&&L.length>prev){confetti();if(navigator.vibrate)navigator.vibrate(60)}prev=L.length}
+function confetti(){if(RM())return;for(let i=0;i<40;i++){const s=document.createElement("span");s.className="cf";s.textContent=["🎉","✈️","🥳","🎯","⭐"][i%5];s.style.left=Math.random()*100+"%";s.style.animationDuration=2.5+Math.random()*2.5+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+$("#g").onclick=e=>{const i=e.target.closest("[data-i]");if(!i)return;const k=+i.dataset.i;if(k===12)return;B.m[k]=!B.m[k];save();render()};
+$("#nw").onclick=()=>{if(B.m.filter(Boolean).length>1&&!confirm("Começar um cartão novo? O atual perde-se."))return;fresh($("#ty").value);prev=0;render(true)};
+$("#ty").onchange=()=>{};
+$("#sh").onclick=async()=>{const t=`🎯 Bingo de Viagem: ${done().length} linhas e ${B.m.filter(Boolean).length}/25 casas!\nJá marcaste ${B.cells.filter((c,i)=>B.m[i]&&i!==12).slice(0,4).join(", ")}…`;
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copiado! Cola no grupo")}catch(e){toast("Não deu para copiar")}};
+if(!B)fresh("*");prev=done().length;render(true);
+</script>
+</body>
+</html>

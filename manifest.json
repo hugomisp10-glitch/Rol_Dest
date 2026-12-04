@@ -1,0 +1,26 @@
+{
+ "name": "Roleta do Destino",
+ "short_name": "Destino",
+ "description": "Sorteia as próximas férias com os amigos",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0d2159",
+ "theme_color": "#1b3a8a",
+ "lang": "pt-PT",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

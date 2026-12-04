@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qfGXR6rQNM7trxEh1+uKO+n+l0SG2KcjigjqX22sYCA=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acerto de Contas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--g:#3ddc97;--r:#ff5a5f;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+h2{font:800 1.4rem var(--cf);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 8px;color:var(--y)}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+label{display:block;font-weight:600;margin:6px 0 4px;color:var(--mut)}
+input[type=text],input:not([type]),select{width:100%;font:400 1.1rem Barlow,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--mut);background:rgba(0,0,0,.35);color:var(--ink);margin:0 0 6px;color-scheme:dark}
+input:focus,select:focus{outline:3px solid var(--y);border-color:var(--y)}
+select option{background:#0c1a45}
+.btn{font:600 1.05rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:center}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row .btn{flex:1 1 40%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:6px;align-items:center;margin:0;padding:6px 12px;border:2px solid var(--mut);border-radius:99px;color:var(--ink);cursor:pointer}
+.chips label:has(input:checked){background:var(--y);border-color:var(--y);color:var(--navy)}
+.chips input{width:auto;margin:0;accent-color:var(--navy)}
+.card{padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);margin-bottom:8px}
+.ex{display:flex;gap:10px;align-items:center}.ex b{font:800 1.2rem var(--cf);text-transform:uppercase}.ex small{color:var(--mut);display:block}
+.ex .v{margin-left:auto;font:800 1.4rem var(--cf);color:var(--y);white-space:nowrap}.ex button{background:none;border:0;color:var(--mut);font-size:1.2rem;cursor:pointer;padding:6px}
+.bal{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.15)}.bal:last-child{border:0}
+.pos{color:var(--g);font-weight:600}.neg{color:var(--r);font-weight:600}
+.pay{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:linear-gradient(135deg,rgba(255,196,0,.22),rgba(0,0,0,.35));border:2px solid var(--y)}
+.pay b{font:800 1.5rem var(--cf);color:var(--y);margin-left:auto}
+.big{text-align:center;font:800 1.8rem var(--cf);color:var(--g);padding:14px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>💸 Acerto de Contas</h1>
+<div class="banner" style="--img:url(img/cidade.svg)" aria-hidden="true"></div>
+<p class="sub">Quem pagou o quê? Regista as despesas e a app diz quem deve a quem, com o mínimo de transferências. Os cálculos são feitos em cêntimos, sem arredondamentos esquisitos.</p>
+<h2>👥 Quem vai</h2>
+<div class="row" style="margin:0"><input id="np" placeholder="Nome" maxlength="30" autocomplete="off" style="flex:2 1 60%"><button class="btn y" id="ap">Adicionar</button></div>
+<div class="chips" id="pp" style="margin-top:8px"></div>
+<h2>➕ Nova despesa</h2>
+<div id="form">
+<div class="two"><div><label for="t">O quê</label><input id="t" placeholder="Jantar, táxi…" maxlength="40" autocomplete="off"></div><div><label for="v">Valor (€)</label><input id="v" placeholder="0,00" inputmode="decimal" maxlength="10" autocomplete="off"></div></div>
+<label for="w">Quem pagou</label><select id="w"></select>
+<label>Dividir por</label><div class="chips" id="sp"></div>
+<div class="row"><button class="btn y" id="add">Adicionar despesa</button></div>
+</div>
+<h2>🧾 Despesas</h2><div id="list"></div>
+<h2>⚖️ Quem deve a quem</h2><div id="res"></div>
+<div class="row"><button class="btn" id="sh">Partilhar 📲</button><button class="btn" id="clr">Limpar despesas</button></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=(x,n)=>typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n):"";
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)};
+const eur=c=>(c/100).toLocaleString("pt-PT",{style:"currency",currency:"EUR"});
+let EX=[];
+const getCrew=()=>{try{return(localStorage.getItem("crew")||"").split(",").map(x=>S(x,30)).filter(Boolean)}catch(e){return[]}};
+try{const o=JSON.parse(localStorage.getItem("contas")||"{}");EX=(Array.isArray(o.d)?o.d:[]).filter(e=>e&&Number.isInteger(e.c)&&e.c>0&&e.c<=1e8).slice(0,300).map(e=>({t:S(e.t,40),c:e.c,p:S(e.p,30),s:Array.isArray(e.s)?e.s.slice(0,30).map(x=>S(x,30)).filter(Boolean):[]}))}catch(e){}
+const save=()=>{try{localStorage.setItem("contas",JSON.stringify({d:EX}))}catch(e){toast("Sem espaço para guardar")}};
+const people=()=>[...new Set([...getCrew(),...EX.flatMap(e=>[e.p,...e.s])])].filter(Boolean).slice(0,30);
+function balances(){const b={};people().forEach(p=>b[p]=0);
+  EX.forEach(e=>{const s=e.s.length?e.s:people(),n=s.length,q=Math.floor(e.c/n),r=e.c-q*n;b[e.p]=(b[e.p]||0)+e.c;s.forEach((p,i)=>{b[p]=(b[p]||0)-q-(i<r?1:0)})});return b}
+function settle(b){const cr=[],de=[];Object.entries(b).forEach(([n,v])=>{if(v>0)cr.push([n,v]);else if(v<0)de.push([n,-v])});cr.sort((a,c)=>c[1]-a[1]);de.sort((a,c)=>c[1]-a[1]);
+  const out=[];let i=0,j=0;while(i<cr.length&&j<de.length){const m=Math.min(cr[i][1],de[j][1]);out.push([de[j][0],cr[i][0],m]);cr[i][1]-=m;de[j][1]-=m;if(!cr[i][1])i++;if(!de[j][1])j++}return out}
+function renderPeople(){const P=people();
+  $("#pp").innerHTML=P.length?P.map(p=>`<label><span>${esc(p)}</span></label>`).join(""):`<span class="sub">Adiciona os nomes do grupo.</span>`;
+  $("#w").innerHTML=P.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("#sp").innerHTML=P.map(p=>`<label><input type="checkbox" value="${esc(p)}" checked>${esc(p)}</label>`).join("")}
+function render(){renderPeople();
+  $("#list").innerHTML=EX.length?EX.map((e,i)=>`<div class="card ex"><div><b>${esc(e.t||"Despesa")}</b><small>pagou ${esc(e.p)} · dividido por ${e.s.length||people().length}</small></div><span class="v">${eur(e.c)}</span><button data-x="${i}" aria-label="Remover">✕</button></div>`).join(""):`<p class="sub">Ainda sem despesas.</p>`;
+  const b=balances(),st=settle(b),tot=EX.reduce((a,e)=>a+e.c,0),P=people();
+  $("#res").innerHTML=EX.length?`<div class="card"><div class="bal"><span>Total gasto</span><b>${eur(tot)}</b></div><div class="bal"><span>Média por pessoa</span><b>${eur(P.length?Math.round(tot/P.length):0)}</b></div>${P.map(p=>`<div class="bal"><span>${esc(p)}</span><span class="${b[p]>0?"pos":b[p]<0?"neg":""}">${b[p]>0?"recebe ":b[p]<0?"deve ":""}${eur(Math.abs(b[p]||0))}</span></div>`).join("")}</div>`+
+    (st.length?st.map(([a,c,v])=>`<div class="pay"><span>${esc(a)} → ${esc(c)}</span><b>${eur(v)}</b></div>`).join(""):`<div class="big">✅ Tudo certo, ninguém deve nada!</div>`):`<p class="sub">Adiciona despesas para ver o acerto.</p>`}
+$("#ap").onclick=()=>{const n=S($("#np").value,30);if(!n)return;const c=getCrew();if(c.includes(n)){toast("Esse nome já existe");return}if(c.length>=30){toast("Máximo de 30 pessoas");return}
+  try{localStorage.setItem("crew",[...c,n].join(", ").slice(0,200))}catch(e){}$("#np").value="";render()};
+$("#np").onkeydown=e=>{if(e.key==="Enter")$("#ap").click()};
+$("#add").onclick=()=>{const v=Math.round(parseFloat(String($("#v").value).replace(",","."))*100),p=$("#w").value,s=[...document.querySelectorAll("#sp input:checked")].map(x=>x.value);
+  if(!people().length){toast("Adiciona primeiro as pessoas");return}
+  if(!Number.isFinite(v)||v<=0||v>1e8){toast("Valor inválido");return}
+  if(!s.length){toast("Escolhe com quem dividir");return}
+  EX.unshift({t:S($("#t").value,40),c:v,p,s:s.length===people().length?[]:s});EX=EX.slice(0,300);save();$("#t").value=$("#v").value="";render();toast("Despesa registada 💸")};
+$("#list").onclick=e=>{const i=e.target.dataset.x;if(i!==undefined&&confirm("Remover esta despesa?")){EX.splice(+i,1);save();render()}};
+$("#clr").onclick=()=>{if(EX.length&&confirm("Apagar todas as despesas? (as pessoas ficam)")){EX=[];save();render()}};
+$("#sh").onclick=async()=>{const b=balances(),st=settle(b),tot=EX.reduce((a,e)=>a+e.c,0);if(!EX.length){toast("Ainda não há despesas");return}
+  const t="💸 Acerto de contas\nTotal: "+eur(tot)+" · "+people().length+" pessoas\n"+(st.length?st.map(([a,c,v])=>"• "+a+" paga "+eur(v)+" a "+c).join("\n"):"Tudo certo, ninguém deve nada!");
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);toast("Copiado! Cola no grupo")}catch(e){toast("Não deu para copiar")}};
+render();
+</script>
+</body>
+</html>

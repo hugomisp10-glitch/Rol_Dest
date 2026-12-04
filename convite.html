@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4dh/08s/QIHgSjbjMohYEQhLNlZ/Lm/YGai8HWcapzE=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convite para a Viagem</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+label{display:block;font-weight:600;margin:6px 0 4px;color:var(--mut)}
+input,textarea{width:100%;font:400 1.05rem Barlow,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--mut);background:rgba(0,0,0,.35);color:var(--ink);margin:0 0 8px;color-scheme:dark}
+input:focus,textarea:focus{outline:3px solid var(--y);border-color:var(--y)}
+.btn{font:600 1.05rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:center}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row .btn{flex:1 1 40%}
+.ck{display:flex;gap:8px;align-items:center;margin:4px 0 10px}.ck input{width:auto;margin:0}
+.card{padding:22px 14px;border-radius:22px;text-align:center;background:radial-gradient(ellipse at 50% 0,#2a4cab,#0a1640 70%);border:3px solid var(--y);box-shadow:0 14px 40px rgba(0,0,0,.5);margin-bottom:14px}
+.card small{font:800 1rem var(--cf);letter-spacing:.16em;color:var(--y)}
+.card .fl{font-size:5.4rem;line-height:1.05}
+.card .nm{font:800 clamp(2.6rem,13vw,3.8rem)/.95 var(--cf);text-transform:uppercase}
+.card .dt{font:800 1.5rem var(--cf);color:var(--y);margin-top:6px}
+.card q{display:block;margin-top:10px;color:var(--mut);font-style:italic;quotes:"“" "”"}
+#msg:empty,#view:empty{display:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>💌 Convite</h1>
+<div class="banner" style="--img:url(img/barco.svg)" aria-hidden="true"></div>
+<div id="view" aria-live="polite"></div>
+<div id="form">
+<p class="sub">Cria um convite com o destino e a data e envia o link aos amigos. Quem o abrir vê o convite, pode aceitar (a viagem fica preparada no painel) e adicionar a data ao calendário.</p>
+<label for="dn">Destino</label><input id="dn" list="dl" placeholder="Escolhe da lista" maxlength="40" autocomplete="off"><datalist id="dl"></datalist>
+<label for="dd">Data de partida</label><input id="dd" type="date">
+<label for="au">O teu nome</label><input id="au" maxlength="30" autocomplete="off">
+<label for="ms">Mensagem (opcional)</label><textarea id="ms" rows="2" maxlength="100" placeholder="Ex.: Quem vem tem de levar protetor solar!"></textarea>
+<label class="ck"><input type="checkbox" id="mi"> 🕵️ Destino misterioso (o convite não revela o destino)</label>
+<div class="row"><button class="btn y" id="go">Criar convite 💌</button><button class="btn" id="ic">Só calendário 📅</button></div>
+<div id="msg" class="sub" style="margin-top:10px"></div>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="destinos.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const BYN=Object.fromEntries(D.map(d=>[d.n,d]));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=(x,n)=>typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n):"";
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2400)};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=s=>{if(!/^[A-Za-z0-9_-]{1,1200}$/.test(s))return null;try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}};
+const okDate=s=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return"";const t=Date.parse(s+"T00:00:00Z");return t>9.46e11&&t<4.1e12&&new Date(t).toISOString().slice(0,10)===s?s:""};
+const clean=o=>o&&typeof o==="object"&&BYN[o.n]?{n:o.n,d:okDate(o.d),a:S(o.a,30),t:S(o.t,100),s:!!o.s}:null;
+const fmt=s=>s?new Date(s+"T12:00:00").toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"data por definir";
+const ics=(title,date,desc)=>{const e=t=>t.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"),D8=s=>s.replace(/-/g,""),nx=new Date(Date.parse(date+"T00:00:00Z")+864e5).toISOString().slice(0,10),now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Roleta do Destino//PT","BEGIN:VEVENT","UID:"+now+"-"+D8(date)+"@roleta-do-destino","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+D8(date),"DTEND;VALUE=DATE:"+D8(nx),"SUMMARY:"+e(title),"DESCRIPTION:"+e(desc),
+   "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(title),"TRIGGER:-P7D","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(title),"TRIGGER:-P1D","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")};
+function saveIcs(title,date,desc){if(!date){toast("Escolhe primeiro a data");return}const b=new Blob([ics(title,date,desc)],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="viagem.ics";a.click();toast("Evento criado 📅 Abre o ficheiro para o adicionar")}
+$("#dl").innerHTML=D.map(d=>`<option value="${esc(d.n)}">`).join("");
+try{$("#au").value=S(localStorage.getItem("autor")||"",30)}catch(e){}
+function mk(){const d=BYN[$("#dn").value.trim()];if(!d){toast("Escolhe um destino da lista");return null}const dt=okDate($("#dd").value);if(!dt){toast("Escolhe a data de partida");return null}
+  const a=S($("#au").value,30);try{localStorage.setItem("autor",a)}catch(e){}return{n:d.n,d:dt,a,t:S($("#ms").value,100),s:$("#mi").checked}}
+$("#go").onclick=async()=>{const o=mk();if(!o)return;const url=location.href.split("#")[0]+"#i="+enc(o),txt=`💌 ${o.a||"Um amigo"} convida-te para ${o.s?"uma viagem misteriosa":o.n+" "+BYN[o.n].f} a ${fmt(o.d)}! Abre o convite:`;
+  try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(txt+" "+url);toast("Convite copiado! Cola no grupo")}catch(e){$("#msg").textContent=url}};
+$("#ic").onclick=()=>{const o=mk();if(o)saveIcs(o.s?"Viagem misteriosa ✈️":"Viagem a "+o.n,o.d,o.s?"O destino é segredo!":"Missão: "+o.n)};
+function show(o){const d=BYN[o.n],days=o.d?Math.ceil((Date.parse(o.d+"T00:00:00")-Date.now())/864e5):null;
+  $("#form").hidden=true;$("#view").innerHTML=`<div class="card"><small>💌 ${esc(o.a||"UM AMIGO")} CONVIDA-TE PARA</small><div class="fl">${o.s?"🕵️":d.f}</div><div class="nm">${o.s?"Viagem misteriosa":esc(o.n)}</div><div class="dt">${esc(fmt(o.d))}</div>${days!==null&&days>=0?`<div class="sub" style="margin:4px 0 0">Faltam ${days} ${days===1?"dia":"dias"}</div>`:""}${o.t?`<q>${esc(o.t)}</q>`:""}</div>
+  <div class="row"><button class="btn y" id="ac">Aceitar ✅</button><button class="btn" id="cal">Calendário 📅</button></div><p class="sub" style="margin-top:12px"><a href="convite.html">Criar o meu próprio convite</a></p>`;
+  $("#ac").onclick=()=>{try{localStorage.setItem("viagem",JSON.stringify({n:o.n,date:o.d,secret:o.s,rev:false,peek:false,winner:"",start:Date.now(),chk:{},extra:[]}));localStorage.removeItem("viagem-destino");toast("Convite aceite! A abrir o painel…");setTimeout(()=>location.href="viagem.html",900)}catch(e){toast("Não consegui guardar a viagem")}};
+  $("#cal").onclick=()=>saveIcs(o.s?"Viagem misteriosa ✈️":"Viagem a "+o.n,o.d,o.s?"O destino é segredo!":"Missão: "+o.n)}
+const h=location.hash.match(/^#i=([A-Za-z0-9_-]+)$/);
+if(h){const o=clean(dec(h[1]));history.replaceState(null,"",location.pathname+location.search);if(o)show(o);else toast("Convite inválido ou corrompido")}
+</script>
+</body>
+</html>

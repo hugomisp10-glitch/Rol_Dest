@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ROoFBLtu/QwVpfm/f2MJ9ajB/CS1inHuCSFQX6cqZkY=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="seguro.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de Desejos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="tema.css">
+<style>
+:root{--bg:#1b3a8a;--ink:#f4efe0;--mut:#b9c6ee;--y:#ffc400;--ydk:#a87f00;--navy:#0c1a45;--cf:"Barlow Condensed","Arial Narrow",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2159}}
+:root[data-theme="dark"]{--bg:#0d2159}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle,rgba(255,255,255,.09) 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 16px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 14px 50px}
+h1{font:800 clamp(2.4rem,11vw,3.4rem)/.9 var(--cf);margin:0 0 6px;text-transform:uppercase}
+.sub{margin:0 0 14px;color:var(--mut)}
+a{color:var(--y);font-weight:600}
+input{width:100%;font:400 1.05rem Barlow,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--mut);background:rgba(0,0,0,.35);color:var(--ink);margin:0 0 8px}
+input:focus{outline:3px solid var(--y);border-color:var(--y)}
+.btn{font:600 1rem Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:2px solid var(--mut);border-radius:12px;padding:9px 12px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.y{background:var(--y);color:var(--navy);border-color:var(--y)}
+button.go{display:block;width:100%;font:800 2rem var(--cf);text-transform:uppercase;background:var(--y);color:var(--navy);border:0;border-radius:16px;padding:12px;box-shadow:0 6px 0 var(--ydk);cursor:pointer;margin:10px 0 14px}
+button.go:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--ydk)}
+button:disabled{opacity:.5;cursor:default}
+.it{padding:12px;margin-bottom:10px;border-radius:16px;background:rgba(0,0,0,.35);border:3px solid transparent;transition:all .15s}
+.it.hl{border-color:var(--y);background:rgba(255,196,0,.22);transform:scale(1.02)}
+.top{display:flex;gap:12px;align-items:center}
+.top .fl{font-size:2.6rem;line-height:1}
+.top b{font:800 1.6rem/1 var(--cf);text-transform:uppercase;display:block}
+.top small{color:var(--mut)}
+.top .x{margin-left:auto;background:none;border:0;color:var(--mut);font-size:1.3rem;cursor:pointer;padding:8px}
+.it p{margin:6px 0 0;font-size:.92rem}
+.acts{display:flex;gap:8px;margin-top:8px}
+#win{margin:6px 0 16px;padding:14px;border-radius:16px;text-align:center;background:linear-gradient(135deg,rgba(255,196,0,.3),rgba(0,0,0,.35));border:3px solid var(--y);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#win:empty{display:none}
+#win .t{font:800 2.8rem/1 var(--cf);text-transform:uppercase}
+#win .fl{font-size:4.4rem;line-height:1}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.empty{text-align:center;padding:24px 10px;color:var(--mut)}.empty .big{font-size:3.4rem}
+.cf{position:fixed;top:-2rem;font-size:1.7rem;pointer-events:none;z-index:70;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:8px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80}
+#toast.on{opacity:1}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="sub"><a href="index.html">← Início</a></p>
+<h1>❤️ Lista de Desejos</h1>
+<div class="banner" style="--img:url(img/ilha.svg)" aria-hidden="true"></div>
+<p class="sub">Os destinos que te ficaram na cabeça. Guarda-os na roleta ou no globo e, quando o grupo não se decidir, sorteia entre os favoritos.</p>
+<input id="add" list="dl" placeholder="Acrescentar um destino à lista" autocomplete="off">
+<datalist id="dl"></datalist>
+<button class="go" id="draw" disabled>Sortear dos desejos 🎲</button>
+<div id="win" aria-live="polite"></div>
+<div id="list"></div>
+<div class="acts" id="foot" hidden><button class="btn" id="sh" style="flex:1">Partilhar lista 📲</button><button class="btn" id="clr" style="flex:1">Limpar tudo</button></div>
+</main>
+<div id="toast" role="status"></div>
+<script src="destinos.js"></script>
+<script src="coords.js"></script>
+<script src="missoes.js"></script>
+<script src="jogo.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pick=a=>a[Math.random()*a.length|0];
+let busy=false;
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+$("#dl").innerHTML=D.map(d=>`<option value="${esc(d.n)}">`).join("");
+function confetti(){if(RM())return;for(let i=0;i<45;i++){const s=document.createElement("span");s.className="cf";s.textContent=pick(["🎉","❤️","✈️","🌍","🥳"]);
+  s.style.left=Math.random()*100+"%";s.style.animationDuration=2.5+Math.random()*2.5+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function render(){const L=WISH.map(n=>BYN[n]);
+  $("#draw").disabled=busy||L.length<2;$("#foot").hidden=!L.length;
+  $("#list").innerHTML=L.length?L.map((d,i)=>`<div class="it" id="i${i}"><div class="top"><span class="fl">${d.f}</span><div><b>${esc(d.n)}</b><small>${esc(d.c)} · ${"★".repeat(stars(d))}${"☆".repeat(5-stars(d))}</small></div><button class="x" data-r="${i}" aria-label="Remover">✕</button></div><p>🎯 ${esc(MI[d.n]||"")}</p><p>📅 Melhor época: ${epoca(d)}</p><div class="acts"><a class="btn" href="mapa.html#d=${encodeURIComponent(d.n)}">🌍 Voar</a><a class="btn" href="orcamento.html#d=${encodeURIComponent(d.n)}">💶 Orçamento</a><a class="btn" data-p="${esc(d.n)}" href="viagem.html">🧳 Planear</a></div></div>`).join(""):`<div class="empty"><div class="big">💭</div><p>Ainda não guardaste nenhum destino.<br>Usa o botão “❤️ Guardar nos desejos” na <a href="roleta.html">roleta</a> ou no <a href="mapa.html">globo</a>, ou escreve um acima.</p></div>`}
+$("#list").onclick=e=>{const r=e.target.dataset.r,p=e.target.dataset.p;
+  if(r!==undefined&&!busy){WISH.splice(+r,1);saveWish();render()}
+  if(p){try{localStorage.setItem("viagem-destino",p)}catch(x){}}};
+$("#add").onchange=e=>{const d=D.find(x=>x.n.toLowerCase()===e.target.value.trim().toLowerCase());
+  if(!d){if(e.target.value.trim())toast("Escolhe um destino da lista");return}
+  if(WISH.includes(d.n))toast("Já está na lista");else{WISH.unshift(d.n);saveWish();toast(d.f+" "+d.n+" adicionado ❤️")}e.target.value="";render()};
+$("#draw").onclick=()=>{if(busy||WISH.length<2)return;busy=true;$("#win").innerHTML="";render();
+  const n=WISH.length,w=Math.random()*n|0;let i=0,steps=RM()?0:16+w;
+  const tick=()=>{document.querySelectorAll(".it").forEach(x=>x.classList.remove("hl"));const k=steps>0?i%n:w,el=$("#i"+k);el.classList.add("hl");
+    if(steps--<=0){const d=BYN[WISH[w]];busy=false;$("#draw").disabled=false;
+      $("#win").innerHTML=`<div class="fl">${d.f}</div><div>O destino escolhido é</div><div class="t">${esc(d.n)}</div><p>🎯 ${esc(MI[d.n]||"")}</p>`;confetti();el.scrollIntoView({behavior:"smooth",block:"center"});return}
+    i++;setTimeout(tick,60+(16-Math.max(steps,0))*14)};tick()};
+$("#clr").onclick=()=>{if(confirm("Apagar toda a lista de desejos?")){WISH=[];saveWish();$("#win").innerHTML="";render()}};
+$("#sh").onclick=async()=>{const t="❤️ A minha lista de desejos:\n"+WISH.map((n,i)=>(i+1)+". "+BYN[n].f+" "+n+" — "+(MI[n]||"")).join("\n")+"\nVamos sortear? ✈️";
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("Copiado! Cola no grupo")}catch(e){toast("Não deu para copiar")}};
+render();
+</script>
+</body>
+</html>
